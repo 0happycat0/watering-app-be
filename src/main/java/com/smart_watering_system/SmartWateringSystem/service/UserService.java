@@ -1,0 +1,60 @@
+package com.smart_watering_system.SmartWateringSystem.service;
+
+import com.nimbusds.jwt.SignedJWT;
+import com.smart_watering_system.SmartWateringSystem.dto.request.UserRequest;
+import com.smart_watering_system.SmartWateringSystem.dto.response.UserResponse;
+import com.smart_watering_system.SmartWateringSystem.entity.User;
+import com.smart_watering_system.SmartWateringSystem.enums.ErrorCode;
+import com.smart_watering_system.SmartWateringSystem.exception.AppException;
+import com.smart_watering_system.SmartWateringSystem.mapper.UserMapper;
+import com.smart_watering_system.SmartWateringSystem.repository.UserRepository;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jwt.JwtException;
+import org.springframework.stereotype.Service;
+
+import java.io.IOException;
+import java.text.ParseException;
+import java.util.Objects;
+import java.util.Set;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class UserService {
+
+    UserRepository userRepository;
+    UserMapper userMapper;
+    PasswordEncoder passwordEncoder;
+
+    public UserResponse create(UserRequest request) throws IOException {
+        var user = userMapper.toUser(request);
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
+        user.setRoles(Set.of("USER"));
+        user.setVerified(false);
+
+        try {
+            user = userRepository.save(user);
+        } catch (DataIntegrityViolationException e) {
+            String message = e.getRootCause().getMessage();
+            if(message.contains("uk_user_email")) throw new AppException(ErrorCode.EMAIL_USED);
+            else if(message.contains("uk_user_username")) throw new AppException(ErrorCode.USER_EXISTED);
+        }
+
+        return userMapper.toUserResponse(user);
+    }
+
+    public User getUser() {
+        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+
+        return userRepository.findByUsername(username)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+    }
+
+}

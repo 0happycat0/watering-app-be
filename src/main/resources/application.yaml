@@ -1,0 +1,52 @@
+server:
+  port: ${SERVER_PORT:8080}
+  ssl:
+    enabled: ${SERVER_SSL_ENABLED:false}
+    key-store: ${SERVER_SSL_KEY_STORE}
+    key-store-password: ${SERVER_SSL_KEY_STORE_PASSWORD}
+    key-store-type: PKCS12
+    key-alias: ${SERVER_SSL_KEY_ALIAS:watering-backend}
+
+spring:
+  datasource:
+    url: ${DB_CONNECTION}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl_auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: Asia/Ho_Chi_Minh
+
+  jackson:
+    time-zone: Asia/Ho_Chi_Minh
+
+  mail:
+    username: smartwateringorg@gmail.com
+
+jwt:
+  signerKey: ${SIGNER_KEY}
+  accessDuration: 3600
+  refreshDuration: 360000
+
+  device:
+    signerKey: ${DEVICE_SIGNER_KEY}
+    duration: 108000
+
+device-secret:
+  secretKey: ${SECRET_KEY}
+
+
+mqtt:
+  broker: ${BROKER_URL}
+  clientId: smart-watering-awss
+  username: ${BROKER_USERNAME}
+  password: ${BROKER_PASSWORD}
+  ca-file: ${CA_FILE}
+
+sendgrid:
+  api-key: ${SENDGRID_API_KEY}

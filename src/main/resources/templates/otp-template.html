@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Mã Xác Thực OTP</title>
+</head>
+<body>
+<div style="font-family: Arial, sans-serif; padding: 20px;">
+    <h2>Chào bạn,</h2>
+    <p>Đây là mã xác thực (OTP) của bạn cho hệ thống Smart Watering:</p>
+
+    <h1 style="color: #007bff; text-align: center; border: 1px solid #ccc; padding: 10px;" th:text="${otpCode}">
+        123456
+    </h1>
+
+    <p>Mã này sẽ hết hạn sau 5 phút. Vui lòng không chia sẻ mã này với bất kỳ ai.</p>
+    <p>Xin cảm ơn!</p>
+</div>
+</body>
+</html>
